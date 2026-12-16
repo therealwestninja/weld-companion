@@ -1,6 +1,6 @@
 # Generator skills
 
-Open **Weld > Skills** on a Perchance generator. The library contains **362 presets in 26 sections** for full browser applications as well as creative generators. Dashboards and complex applications come first; all original 48 preset IDs remain compatible with favorites. Two sections — **AI image generation** (prompt libraries, template/slot builders, edit-recipe studios, consent safeguards) and **Website builder** (idea → multi-section site, SEO, design tokens, render safety) — plus Dad-Chat troubleshooting playbooks and extra repair/quality skills were imported from the companion fork. The last six sections are **direct skills** — ready-to-send prompts, the single home for all AI prompt-skills (the [Snippets tab](SNIPPETS.md) is code boilerplate only). A full generated listing of every preset lives in [SKILLS-CATALOG.md](SKILLS-CATALOG.md) (`npm run docs:skills`).
+Open **Weld > Skills** on a Perchance generator. The library contains **464 presets in 28 sections** for full browser applications as well as creative generators. Dashboards and complex applications come first; all original 48 preset IDs remain compatible with favorites. Two sections — **AI image generation** (prompt libraries, template/slot builders, edit-recipe studios, consent safeguards) and **Website builder** (idea → multi-section site, SEO, design tokens, render safety) — plus Dad-Chat troubleshooting playbooks and extra repair/quality skills were imported from the companion fork. The last six sections are **direct skills** — ready-to-send prompts, the single home for all AI prompt-skills (the [Snippets tab](SNIPPETS.md) is code boilerplate only). A full generated listing of every preset lives in [SKILLS-CATALOG.md](SKILLS-CATALOG.md) (`npm run docs:skills`).
 
 | Section | Presets |
 | --- | ---: |
@@ -27,7 +27,9 @@ Open **Weld > Skills** on a Perchance generator. The library contains **362 pres
 | 🎯 Prompt engineering (direct) | 6 |
 | 🛡 Review & safety (direct) | 3 |
 | 🎨 Web layout & UI (direct) | 7 |
+| Skill Storage (workflow) | 51 |
 | 🧊 3D & WebGL — Three.js (direct) | 7 |
+| Skill Storage (direct) | 51 |
 
 Browse collapsible sections or combine search, generator/application type, task mode and favorites. Generic tasks remain available for every type. Dashboard tasks cover feed adapters, financial calculations, provenance/freshness, terminal layouts, charts, recovery, report parity and AI analyst grounding. Advanced story/chat tasks cover branches, ensemble characters, memory, card interoperability, sync conflicts, vault recall and multimodal workflows. The prompts/models/plugins section covers compiled prompts, preset exchange, model capabilities, routing, reusable interfaces and agent/tool contracts.
 
@@ -93,5 +95,7 @@ Weld does not transmit source, findings or prompts while you browse this tab. Op
 Favorites persist through Weld storage and contain only catalog IDs. Search, selection, goal and edited prompt are kept in memory for the page session. Changing generators clears the goal, findings option and draft so instructions for one generator are not reused accidentally. Reloading clears session drafts. Weld does not read credential settings when composing prompts. User-entered details and findings are included verbatim, so review them before handoff.
 
 ## Development
+
+The **Install V3 Skills to /src** disclosure (powered by `src/skills-v3-pack.js`) lets you install the full 178-file V3 lazy-load skill tree (`SKILL.md` + chapter Intent Routers + split `references/*.md` + bundled scripts) directly into the open generator's `/src/skills/` folder (or download an offline `/src/skills/` `.zip`) and load a tiny Helper pointer prompt so Perchance's AI Helper calls only the single reference module it needs instead of Weld pasting long prompts into chat.
 
 Edit `src/skills-core.js` (catalog and pure prompt composition), `src/skills-refs.js` (structure packs, preset-to-pack links and worked examples), `src/skills-dad.js` (Dad-Chat rows), `src/skills-direct.js` (the direct-skill prompts — the four `RULES`/`METHODS`/`PROMPTS`/`REVIEW` arrays) and `src/skills-ui.js` (interface), then run `npm run build` and `npm run check`. The generated `SKILLS` block belongs to the build. Native helper internals are feature-detected by the shared `openPerchanceAI` adapter; live validation and installation in a userscript manager are separate checks.

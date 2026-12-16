@@ -2,9 +2,9 @@ const assert = require('node:assert/strict');
 const C = require('../src/skills-core.js');
 
 // Stable catalog IDs support saved favorites; every preset must be runnable and scoped.
-assert.equal(C.presets.length, 362);
+assert.equal(C.presets.length, 464);
 assert.equal(new Set(C.presets.map(p => p.id)).size, C.presets.length);
-assert.equal(C.categories.length, 26);
+assert.equal(C.categories.length, 28);
 for (const p of C.presets) {
   assert.ok(C.categories.some(c => c.id === p.category));
   assert.ok(p.types.every(id => C.types.some(t => t.id === id)));
@@ -31,9 +31,12 @@ for (const p of C.presets) {
   assert.ok(prompt.includes(p.check));
   assert.match(prompt, p.mode === 'review' ? /MODE: REVIEW ONLY\. Do not modify/ : /MODE: IMPLEMENT\./);
 }
-// the 43 direct skills landed in the 6 direct categories
-assert.equal(C.presets.filter(p => p.direct).length, 43, '43 direct skills');
-assert.deepEqual(['working-rules', 'ai-methods', 'prompt-eng', 'review-safety', 'web-design', 'three-3d'].map(c => C.presets.filter(p => p.category === c).length), [10, 10, 6, 3, 7, 7], 'direct category counts');
+// the 94 direct skills landed in the 7 direct categories (43 built-in + 51 Skill Storage direct)
+assert.equal(C.presets.filter(p => p.direct).length, 94, '94 direct skills');
+assert.deepEqual(['working-rules', 'ai-methods', 'prompt-eng', 'review-safety', 'web-design', 'three-3d', 'skill-storage-direct'].map(c => C.presets.filter(p => p.category === c).length), [10, 10, 6, 3, 7, 7, 51], 'direct category counts');
+assert.equal(C.presets.filter(p => p.category === 'skill-storage').length, 51, '51 Skill Storage composed workflow skills');
+assert.ok(C.get('ss-perchance-chat-app') && !C.get('ss-perchance-chat-app').direct, 'Skill Storage workflow preset present');
+assert.ok(C.get('ssd-perchance-chat-app') && C.get('ssd-perchance-chat-app').direct, 'Skill Storage direct preset present');
 // Imported suites (image-gen, website builder) and per-row steps/check from skills-extra.
 assert.equal(C.presets.filter(p => p.category === 'imagegen').length, 20, 'imagegen suite');
 assert.equal(C.presets.filter(p => p.category === 'site').length, 24, 'website-builder suite');
@@ -108,7 +111,7 @@ assert.ok(!C.buildPrompt('fix-bugs').includes('REPLY STYLE'));
 // Skybridge, Tavern/Chub card, rebrand and AI-input-helper skills (1.62.0).
 assert.ok(['cards', 'dad', 'rework', 'assist'].every(id => C.sections.some(s => s.id === id)), 'composed categories present');
 // the direct-skill categories are appended last.
-assert.deepEqual(C.sections.map(s => s.id).slice(-6), ['working-rules', 'ai-methods', 'prompt-eng', 'review-safety', 'web-design', 'three-3d']);
+assert.deepEqual(C.sections.map(s => s.id).slice(-7), ['working-rules', 'ai-methods', 'prompt-eng', 'review-safety', 'web-design', 'three-3d', 'skill-storage-direct']);
 assert.ok(C.buildPrompt('skybridge-integrate').includes('call root.weldSkybridge() once early'));
 assert.ok(C.buildPrompt('skybridge-integrate').includes('gate every privileged call on sb.has(name)'));
 assert.match(C.buildPrompt('skybridge-integrate'), /Never place keys on the bridge/);
