@@ -96,4 +96,6 @@ Favorites persist through Weld storage and contain only catalog IDs. Search, sel
 
 ## Development
 
+The **Install V3 Skills to /src** disclosure (powered by `src/skills-v3-pack.js`) lets you install the full 178-file V3 lazy-load skill tree (`SKILL.md` + chapter Intent Routers + split `references/*.md` + bundled scripts) directly into the open generator's `/src/skills/` folder (or download an offline `/src/skills/` `.zip`) and load a tiny Helper pointer prompt so Perchance's AI Helper calls only the single reference module it needs instead of Weld pasting long prompts into chat.
+
 Edit `src/skills-core.js` (catalog and pure prompt composition), `src/skills-refs.js` (structure packs, preset-to-pack links and worked examples), `src/skills-dad.js` (Dad-Chat rows), `src/skills-direct.js` (the direct-skill prompts — the four `RULES`/`METHODS`/`PROMPTS`/`REVIEW` arrays) and `src/skills-ui.js` (interface), then run `npm run build` and `npm run check`. The generated `SKILLS` block belongs to the build. Native helper internals are feature-detected by the shared `openPerchanceAI` adapter; live validation and installation in a userscript manager are separate checks.

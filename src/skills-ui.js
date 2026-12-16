@@ -164,6 +164,57 @@
     filters.body.appendChild(E('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', margin: '10px 0 2px' } }, [category,
       E('label', { style: { display: 'flex', alignItems: 'center', gap: '6px' } }, [fav, E('span', { text: 'Favorites only' })])]));
     wrap.appendChild(filters.el);
+    const V3 = window.WeldSkillsV3Pack;
+    if (V3) {
+      const v3Box = collapse('Install V3 Skills to /src', 'for AI Helper lazy-load');
+      v3Box.body.appendChild(note('Install the full V3 lazy-load tree (SKILL.md + Intent Routers + split references/*.md) into this generator\'s /src/skills/ folder so the AI Helper reads only what it needs instead of Weld pasting long prompts.'));
+      const v3Busy = { active: false };
+      async function runV3Install(onlySelected) {
+        if (v3Busy.active) return;
+        const targetSlug = onlySelected ? V3.normalizeSlug(S.selected) : null;
+        if (onlySelected && !targetSlug) { message('Select a Skill Storage preset first to install a single skill.', true); return; }
+        v3Busy.active = true;
+        try {
+          if (!H.src || typeof H.src.available !== 'function' || !H.src.available()) {
+            throw new Error('Open a generator in the editor (#edit) with /src support first, or use Download /src/skills/ zip.');
+          }
+          const res = await V3.installToSrc(H.src, {
+            prefix: 'skills',
+            onlySlug: targetSlug,
+            onProgress: (i, n) => message('Installing V3 skills to /src/skills/ (' + i + '/' + n + ')…')
+          });
+          S.draft = V3.buildHelperPointerPrompt(slug, targetSlug, 'skills');
+          S.dirty = false; prompt.value = S.draft; ready();
+          message('Installed to /src/skills/: ' + res.written + ' written, ' + res.skipped + ' unchanged (' + res.total + ' files). Helper pointer prompt loaded below.');
+        } catch (e) {
+          message((e && e.message) || String(e), true);
+        } finally { v3Busy.active = false; }
+      }
+      function downloadV3Zip(onlySelected) {
+        try {
+          const targetSlug = onlySelected ? V3.normalizeSlug(S.selected) : null;
+          if (onlySelected && !targetSlug) { message('Select a Skill Storage preset first to export a single skill.', true); return; }
+          const bytes = V3.buildZipBytes('skills', targetSlug);
+          const fname = targetSlug ? ('src-skills-' + targetSlug + '-v3.zip') : 'src-skills-v3-lazy-pack.zip';
+          if (H.backup && typeof H.backup.download === 'function') H.backup.download(fname, [bytes], 'application/zip');
+          else throw new Error('Download helper unavailable. Update the complete Weld userscript.');
+          message('Downloaded ' + fname + ' (' + bytes.length + ' B). Extract into Edit -> /src/skills/ in your generator.');
+        } catch (e) { message((e && e.message) || String(e), true); }
+      }
+      function loadPointer() {
+        const targetSlug = V3.normalizeSlug(S.selected);
+        S.draft = V3.buildHelperPointerPrompt(slug, targetSlug, 'skills');
+        S.dirty = false; prompt.value = S.draft; ready();
+        message('Loaded tiny /src/skills/ Helper pointer prompt (' + C.estimateTokens(S.draft) + ' est. tokens). Send to Perchance AI or AI Helper.');
+      }
+      v3Box.body.appendChild(E('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '6px' } }, [
+        E('button', { type: 'button', class: 'wc-btn wc-mini', text: 'Install all 51 V3 skills to /src/skills/', onclick: () => runV3Install(false) }),
+        E('button', { type: 'button', class: 'wc-btn wc-mini', text: 'Install selected to /src/skills/', onclick: () => runV3Install(true) }),
+        E('button', { type: 'button', class: 'wc-btn wc-mini', text: 'Load /src/skills/ Helper pointer', onclick: loadPointer }),
+        E('button', { type: 'button', class: 'wc-btn wc-mini', text: 'Download /src/skills/ zip', onclick: () => downloadV3Zip(false) })
+      ]));
+      wrap.appendChild(v3Box.el);
+    }
     count = E('div', { style: { fontSize: '12px', opacity: '.7', marginBottom: '8px' }, 'aria-live': 'polite' }); wrap.appendChild(count);
     list = E('div', { 'aria-label': 'Skill presets', style: { display: 'grid', gap: '8px', maxHeight: '380px', overflowY: 'auto', padding: '2px' } }); wrap.appendChild(list);
     detail = E('div', { style: { borderTop: LINE, marginTop: '18px', paddingTop: '16px' } }); wrap.appendChild(detail);
@@ -205,7 +256,8 @@
           if (S.dirty) throw new Error('Build the prompt first to include your changed details.');
           if (!S.draft.trim()) throw new Error('Build a prompt first.');
           if (typeof H.openAI !== 'function') throw new Error('AI Helper is unavailable. Update the complete Weld userscript.');
-          H.openAI(S.draft, null); message('Loaded into the AI Helper (Tools → Model chat).');
+          if (H.openAI(S.draft, null, { append: true }) === false) throw new Error('Wait for the current AI request to finish first.');
+          message('Loaded into the AI Helper (Tools → Model chat).');
         } catch (e) { message(e.message || String(e), true); }
       } });
     wrap.appendChild(E('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } }, [send, toHelper, copy]));
