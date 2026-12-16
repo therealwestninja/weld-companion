@@ -16,6 +16,7 @@
   const Image = viaRequire ? require('./skills-image.js') : (host.WeldSkillsImage || { rows: [] });
   const Web = viaRequire ? require('./skills-web.js') : (host.WeldSkillsWeb || { rows: [] });
   const Extra = viaRequire ? require('./skills-extra.js') : (host.WeldSkillsExtra || { rows: [], upgrades: {} });
+  const Storage = viaRequire ? require('./skills-storage.js') : (host.WeldSkillsStorage || { rows: [], direct: [] });
   const categories = [
     ['dashboards', 'Dashboards & live data'],
     ['agents', 'Prompts, models & plugins'],
@@ -29,10 +30,12 @@
     ['assist', 'AI input helpers & toolkit'],
     // Imported suites (from the fork): image-generation prompt tooling and a full website builder.
     ['imagegen', 'AI image generation'], ['site', 'Website builder'],
+    ['skill-storage', 'Skill Storage (workflow)'],
     // Direct (pre-written) skill categories — ready-to-send working prompts, not composed from a task.
     ['working-rules', 'Working rules'], ['ai-methods', 'AI methods'],
     ['prompt-eng', 'Prompt engineering'], ['review-safety', 'Review & safety'],
-    ['web-design', 'Web layout & UI'], ['three-3d', '3D & WebGL (Three.js)']
+    ['web-design', 'Web layout & UI'], ['three-3d', '3D & WebGL (Three.js)'],
+    ['skill-storage-direct', 'Skill Storage (direct)']
   ].map(([id, title]) => Object.freeze({ id, title }));
   // Stable IDs are stored as favorites; task instructions stay in the shipped catalog.
   const rows = [
@@ -171,7 +174,8 @@
     Object.freeze({ id: 'dad-format', title: 'Dad-native format (Weld docs)', url: 'https://github.com/therealwestninja/weld-companion/blob/main/docs/dad-chat/dad-native-format.md', path: '' }),
     // Image-prompt skill sources (ideas only; no prompts or images bundled).
     Object.freeze({ id: 'nano', title: 'Awesome Nano Banana Pro (prompt collection)', url: 'https://github.com/ZeroLu/awesome-nanobanana-pro', path: '' }),
-    Object.freeze({ id: 'nanoym', title: 'Awesome Nano Banana Pro Prompts (YouMind)', url: 'https://github.com/YouMind-OpenLab/awesome-nano-banana-pro-prompts', path: '' })
+    Object.freeze({ id: 'nanoym', title: 'Awesome Nano Banana Pro Prompts (YouMind)', url: 'https://github.com/YouMind-OpenLab/awesome-nano-banana-pro-prompts', path: '' }),
+    Object.freeze({ id: 'skill-storage', title: 'Perchance Skill Storage', url: 'https://perchance.org/skill-storage', path: '' })
   ]));
   const types = Object.freeze([
     ['dashboard', 'Dashboards & applications'], ['agent', 'Prompt studios & plugins'], ['text', 'Random & text'], ['image', 'AI images & galleries'], ['chat', 'Chat, characters & memory'],
@@ -204,7 +208,9 @@
     'web-design': ['Kill the generic "AI slop" look — build layouts with a real aesthetic point of view.', '', '', '', ''],
     'three-3d': ['Make Three.js / WebGL look right — lighting, materials, models and performance.', '', '', '', ''],
     'imagegen': ['Build image-prompt tooling — libraries, templates, studios and safeguards — around the generator’s own image plugin.', 'Read how the generator calls its image plugin and what input shapes it accepts.', 'Build the feature as data and UI; render all prompt text as text and never auto-generate or auto-upload.', 'Verify empty, oversized, repeated and malformed inputs, and that nothing is sent without the user.', 'Prompts render as text, inputs are validated, and no image is generated or uploaded without an explicit user action.'],
-    'site': ['Turn an idea into a real multi-section website or page, generated safely and editable afterwards.', 'Agree the brief, pages and sections, and read what the generator can actually render and store.', 'Generate section by section with real-looking content, a token-based design system and safe rendering.', 'Verify long content, missing fields, narrow screens, export and re-editing a generated section.', 'The site matches the brief, renders safely with no injected markup, and every section stays editable.']
+    'site': ['Turn an idea into a real multi-section website or page, generated safely and editable afterwards.', 'Agree the brief, pages and sections, and read what the generator can actually render and store.', 'Generate section by section with real-looking content, a token-based design system and safe rendering.', 'Verify long content, missing fields, narrow screens, export and re-editing a generated section.', 'The site matches the brief, renders safely with no injected markup, and every section stays editable.'],
+    'skill-storage': ['All 51 Perchance Skill Storage abilities in V3 lazy-load composed workflow form (49 Atlas + 2 unindexed).', 'Inspect both panels and scope the exact integration points for the chosen Skill Storage ability.', 'Apply the load-bearing Perchance rules without breaking unrelated lists, IDs, storage keys or plugins.', 'Verify the live path or fixture tests and separate observed results from unrun checks.', 'All skill constraints hold on the live path with zero new parser/runtime errors and verified evidence.'],
+    'skill-storage-direct': ['All 51 Perchance Skill Storage abilities as ready-to-send direct prompts — review and send whole.', '', '', '', '']
   };
   const sections = Object.freeze(categories.map(c => Object.freeze(Object.assign({}, c, {
     description: guides[c.id][0], steps: Object.freeze(guides[c.id].slice(1, 4)), check: guides[c.id][4]
@@ -477,7 +483,7 @@
   // Imported rows (image-gen, website, extra) carry their own steps/check in slots 8-9; when present they
   // replace the section defaults. Extra.upgrades does the same for existing presets by id.
   const upgrades = Extra.upgrades || {};
-  const composed = rows.concat(additions, Dad.rows, Image.rows || [], Web.rows || [], Extra.rows || [])
+  const composed = rows.concat(additions, Dad.rows, Image.rows || [], Web.rows || [], Extra.rows || [], Storage.rows || [])
     .map(([category, id, title, description, mode, task, fit, origin, rowSteps, rowCheck]) =>
     Object.freeze({ category, id, title, description, mode, task,
       types: Object.freeze(fit || specialized[id] || []), sources: Object.freeze(origin || []),
@@ -485,9 +491,10 @@
       steps: Object.freeze((upgrades[id] && upgrades[id].steps) || rowSteps || sections.find(c => c.id === category).steps),
       check: (upgrades[id] && upgrades[id].check) || rowCheck || guides[category][4] }));
   // Pre-written skills become `direct` presets: their prompt is sent whole, bypassing the task->prompt composition.
-  const DIRECT_CATS = { RULES: 'working-rules', METHODS: 'ai-methods', PROMPTS: 'prompt-eng', REVIEW: 'review-safety', WEBUI: 'web-design', THREED: 'three-3d' };
+  const DIRECT_CATS = { RULES: 'working-rules', METHODS: 'ai-methods', PROMPTS: 'prompt-eng', REVIEW: 'review-safety', WEBUI: 'web-design', THREED: 'three-3d', STORAGE: 'skill-storage-direct' };
+  const directSource = Object.assign({}, Direct, { STORAGE: Storage.direct || [] });
   const directPresets = [];
-  Object.keys(DIRECT_CATS).forEach(k => (Direct[k] || []).forEach(s => directPresets.push(Object.freeze({
+  Object.keys(DIRECT_CATS).forEach(k => (directSource[k] || []).forEach(s => directPresets.push(Object.freeze({
     category: DIRECT_CATS[k], id: s.id, title: s.name, description: s.desc, mode: 'review', task: s.prompt,
     types: Object.freeze([]), sources: Object.freeze([]), refs: Object.freeze([]), example: '',
     steps: Object.freeze([]), check: '', direct: true, run: s.run === 'multi' ? 'multi' : 'single', prompt: s.prompt

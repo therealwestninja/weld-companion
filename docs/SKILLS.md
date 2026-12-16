@@ -1,6 +1,6 @@
 # Generator skills
 
-Open **Weld > Skills** on a Perchance generator. The library contains **362 presets in 26 sections** for full browser applications as well as creative generators. Dashboards and complex applications come first; all original 48 preset IDs remain compatible with favorites. Two sections — **AI image generation** (prompt libraries, template/slot builders, edit-recipe studios, consent safeguards) and **Website builder** (idea → multi-section site, SEO, design tokens, render safety) — plus Dad-Chat troubleshooting playbooks and extra repair/quality skills were imported from the companion fork. The last six sections are **direct skills** — ready-to-send prompts, the single home for all AI prompt-skills (the [Snippets tab](SNIPPETS.md) is code boilerplate only). A full generated listing of every preset lives in [SKILLS-CATALOG.md](SKILLS-CATALOG.md) (`npm run docs:skills`).
+Open **Weld > Skills** on a Perchance generator. The library contains **464 presets in 28 sections** for full browser applications as well as creative generators. Dashboards and complex applications come first; all original 48 preset IDs remain compatible with favorites. Two sections — **AI image generation** (prompt libraries, template/slot builders, edit-recipe studios, consent safeguards) and **Website builder** (idea → multi-section site, SEO, design tokens, render safety) — plus Dad-Chat troubleshooting playbooks and extra repair/quality skills were imported from the companion fork. The last six sections are **direct skills** — ready-to-send prompts, the single home for all AI prompt-skills (the [Snippets tab](SNIPPETS.md) is code boilerplate only). A full generated listing of every preset lives in [SKILLS-CATALOG.md](SKILLS-CATALOG.md) (`npm run docs:skills`).
 
 | Section | Presets |
 | --- | ---: |
@@ -27,7 +27,9 @@ Open **Weld > Skills** on a Perchance generator. The library contains **362 pres
 | 🎯 Prompt engineering (direct) | 6 |
 | 🛡 Review & safety (direct) | 3 |
 | 🎨 Web layout & UI (direct) | 7 |
+| Skill Storage (workflow) | 51 |
 | 🧊 3D & WebGL — Three.js (direct) | 7 |
+| Skill Storage (direct) | 51 |
 
 Browse collapsible sections or combine search, generator/application type, task mode and favorites. Generic tasks remain available for every type. Dashboard tasks cover feed adapters, financial calculations, provenance/freshness, terminal layouts, charts, recovery, report parity and AI analyst grounding. Advanced story/chat tasks cover branches, ensemble characters, memory, card interoperability, sync conflicts, vault recall and multimodal workflows. The prompts/models/plugins section covers compiled prompts, preset exchange, model capabilities, routing, reusable interfaces and agent/tool contracts.
 
